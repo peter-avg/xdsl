@@ -3,7 +3,7 @@ import re
 import pytest
 
 from xdsl.context import Context
-from xdsl.dialects import test
+from xdsl.dialects import func, test
 from xdsl.dialects.arith import AddiOp, Arith, ConstantOp, SubiOp
 from xdsl.dialects.builtin import (
     Builtin,
@@ -926,6 +926,28 @@ def test_is_structurally_equivalent_incompatible_ir_nodes():
     ops = list(block.ops)
     assert not ops[0].is_structurally_equivalent(ops[1])
     assert not block.is_structurally_equivalent(func_op.regions[0].blocks[1])
+
+
+def test_get_terminator() -> None:
+    """
+    Tests for `get_terminator` `Block` method on a simple block.
+    """
+    op = test.TestOp().create()
+    terminator = func.ReturnOp().create()
+    block = Block([op, terminator])
+    assert block.get_terminator() == terminator
+
+
+def test_might_have_terminator() -> None:
+    """
+    Tests for `might_have_terminator` `Block` method on a simple block and an empty block.
+    """
+    op = test.TestOp().create()
+    terminator = func.ReturnOp().create()
+    block = Block([op, terminator])
+    assert block.might_have_terminator()
+    empty_block = Block([])
+    assert not empty_block.might_have_terminator()
 
 
 def test_descriptions():

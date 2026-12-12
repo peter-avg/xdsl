@@ -1382,6 +1382,14 @@ class Operation(_IRNode):
         return cls.get_trait(trait) is not None
 
     @classmethod
+    def might_have_trait(cls, trait: type[OpTrait] | OpTrait) -> bool:
+        """
+        Returns True if the operation *might* have the provided trait. This means that
+        either the operation is unregistered, or it was registered with the provided trait.
+        """
+        return cls.has_trait(trait, value_if_unregistered=True)
+
+    @classmethod
     def get_trait(cls, trait: type[OpTraitInvT] | OpTraitInvT) -> OpTraitInvT | None:
         """
         Return a trait with the given type and parameters, if it exists.
@@ -2052,6 +2060,26 @@ class Block(_IRNode, IRWithUses["Block"], IRWithName):
             return False
 
         return True
+
+    def get_terminator(self) -> Operation:
+        """
+        Get the terminator operation of this block. This function asserts that the block might have
+        a valid terminator operation.
+        """
+        assert self.might_have_terminator()
+        assert self.last_op is not None
+        return self.last_op
+
+    def might_have_terminator(self) -> bool:
+        """
+        Check whether this block might have a terminator
+        """
+        if self.is_empty:
+            return False
+
+        back = self.last_op
+        assert back is not None
+        return back.might_have_trait(IsTerminator)
 
 
 class _Successor(Use[Block]):

@@ -25,6 +25,7 @@ from xdsl.dialects.builtin import (
     TensorType,
     UnrankedMemRefType,
     UnrankedTensorType,
+    UnregisteredOp,
     i1,
     i32,
     i64,
@@ -153,6 +154,25 @@ def test_has_trait_object():
     assert not TestOp.has_trait(LargerResultTrait)
     assert not TestOp.has_trait(BitwidthSumLessThanTrait(0))
     assert TestOp.has_trait(BitwidthSumLessThanTrait(64))
+
+
+def test_might_have_trait_object():
+    """
+    Test the `might_have_trait` `Operation` method on a simple operation definition.
+    """
+    assert TestOp.has_trait(LargerOperandTrait)
+    assert not TestOp.has_trait(LargerResultTrait)
+    assert not TestOp.has_trait(BitwidthSumLessThanTrait(0))
+    assert TestOp.has_trait(BitwidthSumLessThanTrait(64))
+
+
+def test_might_have_trait_on_unregistered_op():
+    """
+    Test the `might_have_trait` `Operation` method on a simple unregistered operation definition.
+    """
+    op = UnregisteredOp.with_name("my_unregistered_op").create()
+    assert op.might_have_trait(LargerOperandTrait)
+    assert not op.has_trait(LargerOperandTrait, value_if_unregistered=False)
 
 
 def test_get_traits_of_type():
